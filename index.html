@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -691,6 +691,203 @@
     .receipt-body { padding: 12px; font-size: 12.5px; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* ================= PRINT / COMPLETE FINANCIAL REPORT STYLES ================= */
+    .report-preview-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 16px;
+      color: #0f172a;
+    }
+    .report-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1.5px solid #cbd5e1;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .report-doc-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #0f172a;
+      text-transform: uppercase;
+    }
+    .report-doc-sub {
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .report-proj-bar {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e293b;
+      background: #f1f5f9;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    .report-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 640px) {
+      .report-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .report-kpi-cell {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fafcff;
+    }
+    .report-kpi-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #64748b;
+      letter-spacing: 0.03em;
+    }
+    .report-kpi-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 3px;
+    }
+    .report-sec-heading {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #334155;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 5px;
+      margin: 16px 0 10px;
+    }
+    .report-commentary-textarea {
+      width: 100%;
+      min-height: 86px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #1e293b;
+      background: #ffffff;
+      resize: vertical;
+    }
+    .report-commentary-textarea:focus {
+      outline: none;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(14, 34, 61, 0.08);
+    }
+    .report-commentary-print {
+      display: none;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #1e293b;
+      white-space: pre-wrap;
+    }
+    .report-util-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 14px;
+      font-size: 12px;
+    }
+    .report-signatories {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+      margin-top: 28px;
+      padding-top: 14px;
+    }
+    .signatory-block {
+      border-top: 1px solid #475569;
+      padding-top: 8px;
+    }
+    .signatory-role {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin-bottom: 22px;
+    }
+    .signatory-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .signatory-detail {
+      font-size: 11px;
+      color: #475569;
+      line-height: 1.35;
+    }
+    .report-footer-note {
+      margin-top: 22px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+      text-align: center;
+      font-size: 10.5px;
+      color: #64748b;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .topbar,
+      #navDrawer,
+      #drawerBackdrop,
+      #workspaceBanner,
+      .no-print,
+      #toast {
+        display: none !important;
+      }
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      .report-preview-card {
+        border: none !important;
+        padding: 0 !important;
+        margin-top: 0 !important;
+      }
+      .report-commentary-textarea {
+        display: none !important;
+      }
+      .report-commentary-print {
+        display: block !important;
+      }
+      table {
+        font-size: 11px !important;
+      }
+      th, td {
+        padding: 6px 6px !important;
+      }
+    }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -1328,13 +1525,134 @@
       </div>
 
       <!-- ================================================================= -->
-      <!-- VIEW 7: ACCOUNTING REPORTS                                        -->
+      <!-- VIEW 7: ACCOUNTING REPORTS & PRINT / EXPORT                       -->
       <!-- ================================================================= -->
-      <div id="view-reports" class="view-section hidden">
+      <div id="view-reports" class="view-section hidden" style="display:flex;flex-direction:column;gap:14px;">
         <section class="card">
-          <div class="card-title">Category Breakdown & Financial Statement</div>
-          <div class="card-sub">Live expense distribution for the selected project</div>
-          <div id="categoryReportList" style="margin-top:14px;"></div>
+          <div class="card-header-row no-print" style="flex-wrap:wrap;">
+            <div>
+              <div class="card-title">Complete Financial Report & Category Breakdown</div>
+              <div class="card-sub">Edit financial commentary, then print or export the report</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline" onclick="resetCommentaryToDefault()">↺ Reset Commentary</button>
+              <button type="button" class="btn btn-outline" onclick="exportReportCsv()">⬇ Export CSV</button>
+              <button type="button" class="btn btn-primary" onclick="printFinancialReport()">🖨️ Print / Export PDF</button>
+            </div>
+          </div>
+
+          <div id="printableReportArea" class="report-preview-card">
+            <div class="report-top-meta">
+              <div>
+                <div class="report-doc-title">COMPLETE FINANCIAL REPORT</div>
+                <div class="report-doc-sub" id="repGeneratedAt">Generated —</div>
+              </div>
+              <div style="text-align:right;font-size:11.5px;color:#475569;">
+                <div><strong>Status:</strong> <span id="repProjStatus">Active</span></div>
+                <div id="repProjCodeBadge">RES-2026-002</div>
+              </div>
+            </div>
+
+            <div class="report-proj-bar" id="repProjectHeaderBar">
+              Project & Client Details
+            </div>
+
+            <div class="report-kpi-grid">
+              <div class="report-kpi-cell">
+                <div class="report-kpi-lbl">Contract Budget</div>
+                <div class="report-kpi-val" id="repKpiBudget">₱0.00</div>
+              </div>
+              <div class="report-kpi-cell">
+                <div class="report-kpi-lbl">Total Client Payments</div>
+                <div class="report-kpi-val" id="repKpiPayments">₱0.00</div>
+              </div>
+              <div class="report-kpi-cell">
+                <div class="report-kpi-lbl">Total Expenses</div>
+                <div class="report-kpi-val" id="repKpiExpenses">₱0.00</div>
+              </div>
+              <div class="report-kpi-cell">
+                <div class="report-kpi-lbl">Budget Remaining</div>
+                <div class="report-kpi-val" id="repKpiRemaining">₱0.00</div>
+              </div>
+              <div class="report-kpi-cell">
+                <div class="report-kpi-lbl">Uncollected Balance</div>
+                <div class="report-kpi-val" id="repKpiUncollected">₱0.00</div>
+              </div>
+              <div class="report-kpi-cell">
+                <div class="report-kpi-lbl">Net Cash Position</div>
+                <div class="report-kpi-val" id="repKpiCash">₱0.00</div>
+              </div>
+            </div>
+
+            <div class="report-sec-heading">Financial Commentary (Editable)</div>
+            <textarea
+              id="repCommentaryInput"
+              class="report-commentary-textarea"
+              oninput="handleCommentaryInput()"
+              placeholder="Write or edit financial commentary for this report..."
+            ></textarea>
+            <div id="repCommentaryPrintView" class="report-commentary-print"></div>
+
+            <div class="report-sec-heading">Project Expenses & Disbursements</div>
+            <div class="table-wrap" style="margin-top:6px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Category</th>
+                    <th>Payee</th>
+                    <th>Description</th>
+                    <th style="text-align:right;">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="repExpensesTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="report-sec-heading">Client Payments & Collections</div>
+            <div class="table-wrap" style="margin-top:6px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Reference</th>
+                    <th>Description</th>
+                    <th>Method</th>
+                    <th style="text-align:right;">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="repPaymentsTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="report-sec-heading">Category Breakdown</div>
+            <div id="categoryReportList" style="margin-top:8px;"></div>
+
+            <div class="report-util-bar">
+              <div>
+                <strong>BUDGET VS. ACTUAL UTILIZATION</strong> &nbsp;•&nbsp;
+                <span id="repUtilSummaryText">Budget Used: 0.0% • Collection Rate: 0.0%</span>
+              </div>
+              <strong id="repUtilRatioText">₱0.00 / ₱0.00</strong>
+            </div>
+
+            <div class="report-signatories">
+              <div class="signatory-block">
+                <div class="signatory-role">VERIFIED BY:</div>
+                <div class="signatory-name">GODWIN TRISTAN P. VELASCO</div>
+                <div class="signatory-detail">PRC No. 0229444<br>Civil Engineer</div>
+              </div>
+              <div class="signatory-block">
+                <div class="signatory-role">APPROVED BY:</div>
+                <div class="signatory-name">CHRISTIAN A. VALEZA</div>
+                <div class="signatory-detail">PRC No. 0229445<br>Civil Engineer</div>
+              </div>
+            </div>
+
+            <div class="report-footer-note" id="repFooterNote">
+              Financial Report • Generated on —
+            </div>
+          </div>
         </section>
       </div>
 
@@ -1386,6 +1704,7 @@
       transactions: [],
       payments: [],
       bills: [],
+      receipts: [],
       audit: [],
       accounts: [
         { name: 'LIWO Engineering Admin', email: 'liwoec@gmail.com', role: 'Administrator', initials: 'LS' },
@@ -1560,7 +1879,9 @@
         state.transactions = res.transactions || [];
         state.payments = res.payments || [];
         state.bills = res.bills || [];
+        state.receipts = res.receipts || [];
         state.audit = res.audit || [];
+        state.summary = res.summary || null;
         if (res.accounts) state.accounts = res.accounts;
 
         if (!state.activeProjectId && state.projects.length > 0) {
@@ -1594,6 +1915,68 @@
       renderAll();
     }
 
+    function matchesActiveProject(item, proj) {
+      if (!proj) return true;
+      const pid = String(proj.id || '').trim();
+      const pcode = String(proj.projectCode || '').trim().toUpperCase();
+      const itemPid = String(item.projectId || '').trim();
+      const itemPcode = String(item.projectCode || '').trim().toUpperCase();
+      if (pid && itemPid && pid === itemPid) return true;
+      if (pcode && itemPcode && pcode === itemPcode) return true;
+      if (!itemPid && !itemPcode) return true;
+      return false;
+    }
+
+    function getProjectReceipts(proj) {
+      const pcode = proj ? String(proj.projectCode || '').trim().toUpperCase() : '';
+      const fromSheet = (state.receipts || []).filter(r => {
+        if (!proj) return true;
+        const rCode = String(r.projectCode || '').trim().toUpperCase();
+        return !rCode || rCode === pcode;
+      });
+      const fromTx = (state.transactions || []).filter(t => matchesActiveProject(t, proj) && t.receiptUrl).map(t => ({
+        id: t.id,
+        projectCode: t.projectCode || (proj ? proj.projectCode : ''),
+        fileName: t.receiptName || 'Receipt',
+        title: t.description || t.receiptName || 'Receipt',
+        category: t.category || 'Miscellaneous',
+        payee: t.payee || '',
+        description: t.description || '',
+        amount: t.amount || 0,
+        date: t.date || '',
+        driveUrl: t.receiptUrl,
+        receiptUrl: t.receiptUrl,
+        receiptDriveId: t.receiptDriveId || ''
+      }));
+
+      const seen = new Set();
+      const merged = [];
+      [...fromSheet, ...fromTx].forEach(r => {
+        const url = r.receiptUrl || r.driveUrl || r.url || '';
+        const name = r.fileName || r.title || '';
+        const key = (url || name) + '|' + String(r.projectCode || '').toUpperCase();
+        if (!url && !name) return;
+        if (seen.has(key)) return;
+        seen.add(key);
+        const txMatch = (state.transactions || []).find(t =>
+          (t.receiptUrl && t.receiptUrl === url) ||
+          (t.receiptName && t.receiptName === name) ||
+          (r.linkedRef && (t.referenceNo === r.linkedRef || t.id === r.linkedRef))
+        );
+        merged.push({
+          ...r,
+          payee: r.payee || (txMatch ? txMatch.payee : ''),
+          description: r.description || (txMatch ? txMatch.description : (r.title || r.fileName || 'Receipt')),
+          amount: r.amount !== undefined && r.amount !== null ? r.amount : (txMatch ? txMatch.amount : 0),
+          date: r.date || (txMatch ? txMatch.date : ''),
+          category: r.category || (txMatch ? txMatch.category : 'Receipt'),
+          receiptUrl: url,
+          receiptDriveId: r.receiptDriveId || (txMatch ? txMatch.receiptDriveId : '')
+        });
+      });
+      return merged;
+    }
+
     function getActiveProject() {
       return state.projects.find(p => String(p.id) === String(state.activeProjectId)) || state.projects[0] || null;
     }
@@ -1625,9 +2008,7 @@
         document.getElementById('bannerProjectCode').textContent = proj.projectCode;
       }
 
-      const projectReceipts = state.transactions.filter(t =>
-        (!proj || String(t.projectId) === String(proj.id)) && t.receiptUrl
-      );
+      const projectReceipts = getProjectReceipts(proj);
       document.getElementById('drawerReceiptCount').textContent = projectReceipts.length;
       document.getElementById('notifCount').textContent = state.audit.length;
     }
@@ -1636,9 +2017,16 @@
       const proj = getActiveProject();
       const budget = proj ? Number(proj.contractBudget || 0) : 0;
 
-      const projTx = state.transactions.filter(t => !proj || String(t.projectId) === String(proj.id));
-      const expenses = projTx.filter(t => t.type === 'Expense').reduce((s, t) => s + Number(t.amount || 0), 0);
-      const clientPaid = projTx.filter(t => t.type === 'Client Payment').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const projTx = state.transactions.filter(t => matchesActiveProject(t, proj));
+      const projPays = (state.payments || []).filter(p => matchesActiveProject(p, proj));
+      const expenses = projTx
+        .filter(t => String(t.type || 'Expense').toLowerCase() !== 'client payment')
+        .reduce((s, t) => s + Number(t.amount || 0), 0);
+      const txClientPaid = projTx
+        .filter(t => String(t.type || '').toLowerCase() === 'client payment')
+        .reduce((s, t) => s + Number(t.amount || 0), 0);
+      const sheetClientPaid = projPays.reduce((s, p) => s + Number(p.amount !== undefined ? p.amount : (p.AmountPaid || 0)), 0);
+      const clientPaid = sheetClientPaid > 0 ? sheetClientPaid : txClientPaid;
 
       const budgetRemaining = budget - expenses;
       const uncollected = Math.max(0, budget - clientPaid);
@@ -1799,7 +2187,7 @@
 
     function renderLedger() {
       const proj = getActiveProject();
-      const rows = state.transactions.filter(t => !proj || String(t.projectId) === String(proj.id)).reverse();
+      const rows = state.transactions.filter(t => matchesActiveProject(t, proj)).reverse();
       document.getElementById('ledgerTableBody').innerHTML = rows.length ? rows.map(t => `
         <tr>
           <td>${t.date}</td>
@@ -1911,29 +2299,41 @@
     // =========================================================================
     // RECEIPTS GALLERY (FETCHED FROM GOOGLE DRIVE)
     // =========================================================================
+    function extractDriveId(url) {
+      if (!url) return '';
+      const m1 = String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m1) return m1[1];
+      const m2 = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (m2) return m2[1];
+      return '';
+    }
+
     function renderReceiptsGallery() {
       const proj = getActiveProject();
-      const receipts = state.transactions.filter(t =>
-        (!proj || String(t.projectId) === String(proj.id)) && t.receiptUrl
-      ).reverse();
+      const receipts = getProjectReceipts(proj).reverse();
 
       const grid = document.getElementById('receiptsGalleryGrid');
-      grid.innerHTML = receipts.length ? receipts.map(r => `
+      grid.innerHTML = receipts.length ? receipts.map(r => {
+        const url = r.receiptUrl || r.driveUrl || '';
+        const driveId = r.receiptDriveId || extractDriveId(url);
+        const viewLink = driveId ? `https://drive.google.com/file/d/${driveId}/view` : url;
+        return `
         <div class="receipt-card">
           <div class="receipt-img-wrap">
-            <img src="${r.receiptUrl}" alt="${r.description}" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=font-size:12px;color:#475569>📄 Drive Document</span>'" />
+            <img src="${url}" alt="${r.description || r.fileName || 'Receipt'}" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=font-size:12px;color:#475569>📄 ${r.fileName || 'Drive Document'}</span>'" />
           </div>
           <div class="receipt-body">
-            <div style="font-weight:800;color:var(--navy);margin-bottom:2px;">${r.payee}</div>
-            <div style="color:var(--muted);margin-bottom:6px;">${r.description}</div>
+            <div style="font-weight:800;color:var(--navy);margin-bottom:2px;">${r.payee || r.uploadedBy || r.fileName || 'Receipt'}</div>
+            <div style="color:var(--muted);margin-bottom:6px;">${r.description || r.title || r.fileName || ''}</div>
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>${php(r.amount)}</strong>
-              <a href="https://drive.google.com/file/d/${r.receiptDriveId}/view" target="_blank" style="color:var(--blue);font-weight:700;text-decoration:none;">Open Drive ↗</a>
+              <strong>${r.amount ? php(r.amount) : (r.fileName || '')}</strong>
+              ${viewLink ? `<a href="${viewLink}" target="_blank" style="color:var(--blue);font-weight:700;text-decoration:none;">Open Drive ↗</a>` : ''}
             </div>
-            <div style="font-size:11px;color:var(--muted);margin-top:4px;">${r.date} • ${r.category}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;">${r.date || ''} ${r.category ? '• ' + r.category : ''}</div>
           </div>
         </div>
-      `).join('') : `<p style="color:var(--muted);font-size:13px;">No receipts uploaded for this project yet. Attach a photo when recording an expense in Transactions Ledger.</p>`;
+      `;
+      }).join('') : `<p style="color:var(--muted);font-size:13px;">No receipts uploaded for this project yet. Attach a photo when recording an expense in Transactions Ledger.</p>`;
     }
 
     // =========================================================================
@@ -1984,7 +2384,7 @@
 
     function renderBills() {
       const proj = getActiveProject();
-      const bills = state.bills.filter(b => !proj || String(b.projectId) === String(proj.id));
+      const bills = state.bills.filter(b => matchesActiveProject(b, proj));
       document.getElementById('billsTableBody').innerHTML = bills.length ? bills.map(b => `
         <tr>
           <td><strong>${b.supplier}</strong></td>
@@ -1996,22 +2396,211 @@
       `).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No pending bills</td></tr>`;
     }
 
+    const customCommentaryByProject = {};
+
+    function formatDateShort(d) {
+      if (!d) return '';
+      return String(d).split('T')[0];
+    }
+
+    function buildDefaultCommentary(proj, metrics) {
+      const asOf = new Date().toISOString().split('T')[0];
+      const title = (proj && proj.projectTitle) ? proj.projectTitle : 'Selected Project';
+      const code = (proj && proj.projectCode) ? proj.projectCode : 'N/A';
+      const client = (proj && proj.clientName) ? proj.clientName : 'Client';
+      return `As of ${asOf}, project "${title}" (${code}) for client "${client}" has utilized ${metrics.budgetUsedPct.toFixed(1)}% (${php(metrics.expenses)}) of its ${php(metrics.budget)} contract budget, leaving ${php(metrics.budgetRemaining)} in remaining budget. Total client collections stand at ${php(metrics.clientPaid)} (${metrics.collectionPct.toFixed(1)}%), resulting in a net cash position of ${php(metrics.cashPosition)} and an uncollected receivable balance of ${php(metrics.uncollected)}.`;
+    }
+
+    function getProjectFinancialMetrics(proj) {
+      const budget = proj ? Number(proj.contractBudget || 0) : 0;
+      const projTx = state.transactions.filter(t => matchesActiveProject(t, proj));
+      const projPays = (state.payments || []).filter(p => matchesActiveProject(p, proj));
+      const expenses = projTx
+        .filter(t => String(t.type || 'Expense').toLowerCase() !== 'client payment')
+        .reduce((s, t) => s + Number(t.amount || 0), 0);
+      const txClientPaid = projTx
+        .filter(t => String(t.type || '').toLowerCase() === 'client payment')
+        .reduce((s, t) => s + Number(t.amount || 0), 0);
+      const sheetClientPaid = projPays.reduce((s, p) => s + Number(p.amount !== undefined ? p.amount : (p.AmountPaid || 0)), 0);
+      const clientPaid = sheetClientPaid > 0 ? sheetClientPaid : txClientPaid;
+      const budgetRemaining = budget - expenses;
+      const uncollected = Math.max(0, budget - clientPaid);
+      const cashPosition = clientPaid - expenses;
+      const budgetUsedPct = budget > 0 ? Math.min(100, (expenses / budget) * 100) : 0;
+      const collectionPct = budget > 0 ? Math.min(100, (clientPaid / budget) * 100) : 0;
+
+      const expenseRows = projTx.filter(t => String(t.type || 'Expense').toLowerCase() !== 'client payment');
+      const paymentRows = projPays.length
+        ? projPays
+        : projTx.filter(t => String(t.type || '').toLowerCase() === 'client payment');
+
+      return {
+        budget,
+        expenses,
+        clientPaid,
+        budgetRemaining,
+        uncollected,
+        cashPosition,
+        budgetUsedPct,
+        collectionPct,
+        expenseRows,
+        paymentRows
+      };
+    }
+
+    function handleCommentaryInput() {
+      const proj = getActiveProject();
+      const key = proj ? String(proj.id || proj.projectCode) : 'default';
+      const val = document.getElementById('repCommentaryInput').value;
+      customCommentaryByProject[key] = val;
+      document.getElementById('repCommentaryPrintView').textContent = val;
+    }
+
+    function resetCommentaryToDefault() {
+      const proj = getActiveProject();
+      const key = proj ? String(proj.id || proj.projectCode) : 'default';
+      delete customCommentaryByProject[key];
+      renderReports();
+      showToast('Commentary reset to auto-generated summary');
+    }
+
+    function printFinancialReport() {
+      handleCommentaryInput();
+      window.print();
+    }
+
+    function exportReportCsv() {
+      const proj = getActiveProject();
+      const m = getProjectFinancialMetrics(proj);
+      const key = proj ? String(proj.id || proj.projectCode) : 'default';
+      const commentary = customCommentaryByProject[key] !== undefined
+        ? customCommentaryByProject[key]
+        : buildDefaultCommentary(proj, m);
+
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [
+        ['Field', 'Value'].map(esc).join(','),
+        ['Project Title', proj ? proj.projectTitle : ''].map(esc).join(','),
+        ['Project Code', proj ? proj.projectCode : ''].map(esc).join(','),
+        ['Client Name', proj ? proj.clientName : ''].map(esc).join(','),
+        ['Contract Budget', m.budget].map(esc).join(','),
+        ['Total Client Payments', m.clientPaid].map(esc).join(','),
+        ['Total Expenses', m.expenses].map(esc).join(','),
+        ['Budget Remaining', m.budgetRemaining].map(esc).join(','),
+        ['Uncollected Balance', m.uncollected].map(esc).join(','),
+        ['Net Cash Position', m.cashPosition].map(esc).join(','),
+        ['Financial Commentary', commentary].map(esc).join(','),
+        [],
+        ['EXPENSES', 'Date', 'Category', 'Payee', 'Description', 'Amount'].map(esc).join(',')
+      ];
+
+      m.expenseRows.forEach(e => {
+        lines.push(['Expense', formatDateShort(e.date), e.category || '', e.payee || '', e.description || '', Number(e.amount || 0)].map(esc).join(','));
+      });
+
+      lines.push([]);
+      lines.push(['CLIENT PAYMENTS', 'Date', 'Reference', 'Description', 'Method', 'Amount'].map(esc).join(','));
+      m.paymentRows.forEach(p => {
+        const amt = Number(p.amount !== undefined ? p.amount : (p.AmountPaid || 0));
+        lines.push(['Payment', formatDateShort(p.date), p.referenceNo || p.refNo || '', p.notes || p.description || '', p.method || p.paymentMethod || '', amt].map(esc).join(','));
+      });
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const codeSlug = (proj && proj.projectCode ? proj.projectCode : 'financial-report').replace(/[^a-zA-Z0-9_-]/g, '_');
+      a.download = `${codeSlug}_financial_report.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Report exported as CSV');
+    }
+
     function renderReports() {
       const proj = getActiveProject();
-      const expenses = state.transactions.filter(t => (!proj || String(t.projectId) === String(proj.id)) && t.type === 'Expense');
+      const m = getProjectFinancialMetrics(proj);
+      const nowStr = new Date().toLocaleString('en-PH', {
+        year: 'numeric', month: 'short', day: '2-digit',
+        hour: '2-digit', minute: '2-digit'
+      });
+
+      document.getElementById('repGeneratedAt').textContent = `Generated ${nowStr}`;
+      document.getElementById('repProjStatus').textContent = (proj && proj.status) ? proj.status : 'Active';
+      document.getElementById('repProjCodeBadge').textContent = (proj && proj.projectCode) ? proj.projectCode : '';
+      document.getElementById('repProjectHeaderBar').textContent = proj
+        ? `${proj.projectTitle || proj.clientName} (${proj.projectCode}) • ${proj.clientName}${proj.address ? ' — ' + proj.address : ''}`
+        : 'No Project Selected';
+
+      document.getElementById('repKpiBudget').textContent = php(m.budget);
+      document.getElementById('repKpiPayments').textContent = php(m.clientPaid);
+      document.getElementById('repKpiExpenses').textContent = php(m.expenses);
+      document.getElementById('repKpiRemaining').textContent = php(m.budgetRemaining);
+      document.getElementById('repKpiUncollected').textContent = php(m.uncollected);
+      document.getElementById('repKpiCash').textContent = php(m.cashPosition);
+
+      const key = proj ? String(proj.id || proj.projectCode) : 'default';
+      const commentaryText = customCommentaryByProject[key] !== undefined
+        ? customCommentaryByProject[key]
+        : buildDefaultCommentary(proj, m);
+
+      const ta = document.getElementById('repCommentaryInput');
+      if (ta && document.activeElement !== ta) {
+        ta.value = commentaryText;
+      }
+      document.getElementById('repCommentaryPrintView').textContent = commentaryText;
+
+      document.getElementById('repExpensesTableBody').innerHTML = m.expenseRows.length
+        ? m.expenseRows.map(e => `
+          <tr>
+            <td>${formatDateShort(e.date)}</td>
+            <td>${e.category || '—'}</td>
+            <td>${e.payee || '—'}</td>
+            <td>${e.description || '—'}</td>
+            <td style="text-align:right;font-weight:700;">${php(e.amount)}</td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:12px;">No expenses recorded for this project</td></tr>`;
+
+      document.getElementById('repPaymentsTableBody').innerHTML = m.paymentRows.length
+        ? m.paymentRows.map(p => {
+          const amt = Number(p.amount !== undefined ? p.amount : (p.AmountPaid || 0));
+          return `
+            <tr>
+              <td>${formatDateShort(p.date)}</td>
+              <td>${p.referenceNo || p.refNo || '—'}</td>
+              <td>${p.notes || p.description || 'Client Payment'}</td>
+              <td>${p.method || p.paymentMethod || '—'}</td>
+              <td style="text-align:right;font-weight:700;">${php(amt)}</td>
+            </tr>
+          `;
+        }).join('')
+        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:12px;">No client payments recorded for this project</td></tr>`;
+
       const grouped = {};
-      expenses.forEach(e => { grouped[e.category] = (grouped[e.category] || 0) + Number(e.amount || 0); });
+      m.expenseRows.forEach(e => {
+        const cat = e.category || 'Uncategorized';
+        grouped[cat] = (grouped[cat] || 0) + Number(e.amount || 0);
+      });
       const total = Object.values(grouped).reduce((a, b) => a + b, 0);
 
-      document.getElementById('categoryReportList').innerHTML = Object.keys(grouped).length ? Object.entries(grouped).map(([cat, amt]) => {
-        const pct = total > 0 ? ((amt / total) * 100).toFixed(1) : 0;
-        return `
-          <div class="meter-box">
-            <div class="meter-top"><span>${cat} (${pct}%)</span><span>${php(amt)}</span></div>
-            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-          </div>
-        `;
-      }).join('') : `<p style="color:var(--muted);font-size:13px;">Record project expenses to generate category analytics.</p>`;
+      document.getElementById('categoryReportList').innerHTML = Object.keys(grouped).length
+        ? Object.entries(grouped).map(([cat, amt]) => {
+          const pct = total > 0 ? ((amt / total) * 100).toFixed(1) : 0;
+          return `
+            <div class="meter-box">
+              <div class="meter-top"><span>${cat} (${pct}%)</span><span>${php(amt)}</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        }).join('')
+        : `<p style="color:var(--muted);font-size:13px;">Record project expenses to generate category analytics.</p>`;
+
+      document.getElementById('repUtilSummaryText').textContent =
+        `Budget Used: ${m.budgetUsedPct.toFixed(1)}% • Collection Rate: ${m.collectionPct.toFixed(1)}%`;
+      document.getElementById('repUtilRatioText').textContent = `${php(m.expenses)} / ${php(m.budget)}`;
+      document.getElementById('repFooterNote').textContent = `Financial Report • Generated on ${nowStr}`;
     }
 
     function renderAudit() {
