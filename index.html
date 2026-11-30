@@ -1040,6 +1040,10 @@
         <button class="nav-item" data-view="projects" onclick="navigate('projects')">
           <span class="nav-item-left">👥 Clients & Projects</span>
         </button>
+        <button class="nav-item" data-view="archives" onclick="navigate('archives')">
+          <span class="nav-item-left">📦 Archives</span>
+          <span class="nav-count" id="drawerArchiveCount">0</span>
+        </button>
         <button class="nav-item" data-view="bills" onclick="navigate('bills')">
           <span class="nav-item-left">🧾 Bills & Payables</span>
         </button>
@@ -1439,6 +1443,21 @@
           <div id="clientsDirectoryList"></div>
         </section>
       </div>
+      <!-- ================================================================= -->
+      <!-- VIEW 3B: ARCHIVED PROJECTS                                        -->
+      <!-- ================================================================= -->
+      <div id="view-archives" class="view-section hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <section class="card">
+          <div class="card-header-row">
+            <div>
+              <div class="card-title">Archived Projects</div>
+              <div class="card-sub">Finished projects and their archived expenses, client payments, bills & receipts</div>
+            </div>
+            <button class="btn btn-outline" onclick="syncFromCloud(true)">↻ Refresh</button>
+          </div>
+          <div id="archivedProjectsList"></div>
+        </section>
+      </div>
 
       <!-- ================================================================= -->
       <!-- VIEW 4: RECEIPTS GALLERY (FETCHED FROM GOOGLE DRIVE)              -->
@@ -1494,6 +1513,26 @@
             </div>
             <button type="submit" class="btn btn-primary">+ Record Client Payment</button>
           </form>
+
+          <section class="card">
+          <div class="card-title">Client Payment Ledger</div>
+          <div class="card-sub">Recorded client payments & collections for the active project</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Reference / OR No.</th>
+                  <th>Notes / Milestone</th>
+                  <th>Method</th>
+                  <th style="text-align:right;">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="clientPaymentsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
         </section>
       </div>
 
@@ -1541,6 +1580,26 @@
             </div>
           </div>
 
+          <!-- Date Range Filter Toolbar (Hidden when printing) -->
+<div class="report-filters no-print" style="display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-bottom: 16px;">
+  <div>
+    <label for="reportStartDate" style="display: block; font-size: 12px; margin-bottom: 4px;">From Date</label>
+    <input type="date" id="reportStartDate" />
+  </div>
+  <div>
+    <label for="reportEndDate" style="display: block; font-size: 12px; margin-bottom: 4px;">To Date</label>
+    <input type="date" id="reportEndDate" />
+  </div>
+  <button type="button" onclick="setThisWeekRange()">This Week (Sun–Sat)</button>
+  <button type="button" onclick="applyReportDateFilter()">Apply Filter</button>
+  <button type="button" onclick="clearReportDateFilter()">All Dates</button>
+  <button type="button" onclick="printFilteredReport()">Print / Save PDF</button>
+</div>
+
+<!-- Dynamic Header Shown on Both Screen & Printed PDF -->
+<div id="reportPeriodHeader" style="margin-bottom: 12px; font-weight: 600;">
+  Reporting Period: All Dates
+</div>
           <div id="printableReportArea" class="report-preview-card">
             <div class="report-top-meta">
               <div>
@@ -1656,6 +1715,8 @@
         </section>
       </div>
 
+      
+
       <!-- ================================================================= -->
       <!-- VIEW 8: AUDIT TRAIL                                               -->
       <!-- ================================================================= -->
@@ -1720,6 +1781,7 @@
       ledger: 'Transactions Ledger',
       payments: 'Client Payments',
       projects: 'Clients & Projects',
+      archives: 'Archived Projects',
       bills: 'Bills & Payables',
       receipts: 'Receipts Gallery',
       reports: 'Accounting Reports',
@@ -1884,8 +1946,9 @@
         state.summary = res.summary || null;
         if (res.accounts) state.accounts = res.accounts;
 
-        if (!state.activeProjectId && state.projects.length > 0) {
-          state.activeProjectId = state.projects[0].id;
+        const ongoing = getOngoingProjects();
+        if ((!state.activeProjectId || !ongoing.some(p => String(p.id) === String(state.activeProjectId))) && ongoing.length > 0) {
+          state.activeProjectId = ongoing[0].id;
         }
         renderAll();
         if (notify) showToast('Synced with Google Sheets & Drive');
@@ -1977,8 +2040,45 @@
       return merged;
     }
 
+    function isProjectFinished(p) {
+      if (!p) return false;
+      const st = String(p.status || '').trim().toLowerCase();
+      return st === 'completed' || st === 'finished' || st === 'archived' || Boolean(p.archived);
+    }
+
+    function getOngoingProjects() {
+      return (state.projects || []).filter(p => !isProjectFinished(p));
+    }
+
+    function getArchivedProjects() {
+      return (state.projects || []).filter(p => isProjectFinished(p));
+    }
+
     function getActiveProject() {
+      const ongoing = getOngoingProjects();
+      if (ongoing.length > 0) {
+        return ongoing.find(p => String(p.id) === String(state.activeProjectId)) || ongoing[0];
+      }
       return state.projects.find(p => String(p.id) === String(state.activeProjectId)) || state.projects[0] || null;
+    }
+
+    function renderClientPayments() {
+      const tbody = document.getElementById('clientPaymentsTableBody');
+      if (!tbody) return;
+      const proj = getActiveProject();
+      const pays = (state.payments || []).filter(p => matchesActiveProject(p, proj)).reverse();
+      tbody.innerHTML = pays.length ? pays.map(p => {
+        const amt = Number(p.amount !== undefined ? p.amount : (p.AmountPaid || 0));
+        return `
+          <tr>
+            <td>${formatDateShort(p.date)}</td>
+            <td>${p.referenceNo || p.refNo || '—'}</td>
+            <td>${p.notes || p.payer || 'Client Payment'}</td>
+            <td>${p.method || p.paymentMethod || '—'}</td>
+            <td style="text-align:right;font-weight:700;">${php(amt)}</td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px;">No client payments recorded for this project yet</td></tr>`;
     }
 
     // =========================================================================
@@ -1988,7 +2088,9 @@
       renderWorkspaceBanner();
       renderDashboard();
       renderLedger();
+      renderClientPayments();
       renderProjectsDirectory();
+      renderArchives();
       renderReceiptsGallery();
       renderBills();
       renderReports();
@@ -1996,20 +2098,30 @@
     }
 
     function renderWorkspaceBanner() {
+      const ongoing = getOngoingProjects();
+      const archived = getArchivedProjects();
       const switcher = document.getElementById('projectSwitcher');
-      switcher.innerHTML = state.projects.map(p =>
-        `<option value="${p.id}" ${String(p.id) === String(state.activeProjectId) ? 'selected' : ''}>${p.clientName} (${p.projectCode})</option>`
-      ).join('');
+      switcher.innerHTML = ongoing.length
+        ? ongoing.map(p =>
+            `<option value="${p.id}" ${String(p.id) === String(state.activeProjectId) ? 'selected' : ''}>${p.clientName} (${p.projectCode})</option>`
+          ).join('')
+        : `<option value="">No ongoing projects</option>`;
 
       const proj = getActiveProject();
       if (proj) {
         document.getElementById('bannerProjectName').textContent = proj.clientName;
         document.getElementById('bannerProjectLoc').textContent = proj.address;
         document.getElementById('bannerProjectCode').textContent = proj.projectCode;
+      } else {
+        document.getElementById('bannerProjectName').textContent = 'NO ONGOING PROJECT';
+        document.getElementById('bannerProjectLoc').textContent = 'Create a new project or restore one from Archives';
+        document.getElementById('bannerProjectCode').textContent = '—';
       }
 
       const projectReceipts = getProjectReceipts(proj);
       document.getElementById('drawerReceiptCount').textContent = projectReceipts.length;
+      const archBadge = document.getElementById('drawerArchiveCount');
+      if (archBadge) archBadge.textContent = archived.length;
       document.getElementById('notifCount').textContent = state.audit.length;
     }
 
@@ -2084,6 +2196,8 @@
       document.getElementById('donutLeftVal').textContent = php(Math.max(0, budgetRemaining));
 
       // Recent Transactions Table
+
+      
       const q = (document.getElementById('dashSearchInput').value || '').toLowerCase();
       const typeFilter = document.getElementById('dashTypeFilter').value;
       const filtered = projTx.filter(t => {
@@ -2263,21 +2377,89 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    async function markProjectFinished(id) {
+      const p = state.projects.find(x => String(x.id) === String(id));
+      if (!p) return;
+
+      const txCount = state.transactions.filter(t => matchesActiveProject(t, p)).length;
+      const payCount = (state.payments || []).filter(pay => matchesActiveProject(pay, p)).length;
+      const ok = confirm(
+        `Mark "${p.clientName} (${p.projectCode})" as Project Finished?\n\n` +
+        `This will move the project and all ${txCount} transaction(s) & ${payCount} payment(s) to Archives.`
+      );
+      if (!ok) return;
+
+      p.status = 'Completed';
+      p.archived = true;
+      p.archivedAt = new Date().toISOString().split('T')[0];
+
+      const ongoing = getOngoingProjects();
+      state.activeProjectId = ongoing.length > 0 ? ongoing[0].id : null;
+      renderAll();
+      showToast('Project marked as finished & moved to Archives');
+
+      const res = await callCloud({
+        action: 'archiveProject',
+        actor: currentUser ? currentUser.name : 'LIWO Admin',
+        projectId: p.id,
+        projectCode: p.projectCode,
+        project: { ...p, status: 'Completed' }
+      });
+
+      if (res && res.status === 'ok') {
+        await syncFromCloud(false);
+      }
+    }
+
+    async function restoreProjectFromArchive(id) {
+      const p = state.projects.find(x => String(x.id) === String(id));
+      if (!p) return;
+
+      p.status = 'Active';
+      p.archived = false;
+      state.activeProjectId = p.id;
+      renderAll();
+      showToast('Project restored to Ongoing Projects');
+
+      const res = await callCloud({
+        action: 'restoreProject',
+        actor: currentUser ? currentUser.name : 'LIWO Admin',
+        projectId: p.id,
+        projectCode: p.projectCode,
+        project: { ...p, status: 'Active' }
+      });
+
+      if (res && res.status === 'ok') {
+        await syncFromCloud(false);
+      }
+    }
+
     function renderProjectsDirectory() {
       const container = document.getElementById('clientsDirectoryList');
-      container.innerHTML = state.projects.map(p => {
+      const ongoing = getOngoingProjects();
+
+      if (!ongoing.length) {
+        container.innerHTML = `<p style="color:var(--muted);font-size:13px;margin-top:12px;">No ongoing projects. Add a new project above or view completed ones in <strong>Archives</strong>.</p>`;
+        return;
+      }
+
+      container.innerHTML = ongoing.map(p => {
         const isSel = String(p.id) === String(state.activeProjectId);
         const cleanPhone = String(p.phone || '—').replace(/^'+/, '');
+        const finished = isProjectFinished(p);
+        const statusLabel = finished ? 'Project Finished' : 'Ongoing Project';
         return `
           <div class="directory-card ${isSel ? 'selected' : ''}" onclick="selectActiveProject('${p.id}')">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
               <strong style="font-size:15px;">${p.clientName}</strong>
-              <div style="display:flex;gap:10px;font-size:12.5px;font-weight:700;" onclick="event.stopPropagation()">
-                <span style="color:var(--blue);cursor:pointer;" onclick="editProject('${p.id}')">Edit</span>
+              <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;" onclick="event.stopPropagation()">
+                <button type="button" class="btn btn-outline" style="padding:5px 11px;font-size:11.5px;" onclick="editProject('${p.id}')">Edit</button>
+                <button type="button" class="btn btn-primary" style="padding:5px 12px;font-size:11.5px;background:var(--emerald);" onclick="markProjectFinished('${p.id}')">✓ Mark Project Finished</button>
               </div>
             </div>
-            <div class="badge-row">
-              <span class="badge-active">${p.status}</span>
+            <div class="badge-row" style="flex-wrap:wrap;">
+              <span class="badge-active" style="background:#eff6ff;color:#1d4ed8;">${statusLabel}</span>
+              <span class="badge-active">${p.status || 'Active'}</span>
               ${isSel ? '<span class="badge-selected">Selected</span>' : ''}
             </div>
             <div style="font-size:12.5px;color:var(--muted);">${p.address}</div>
@@ -2291,6 +2473,120 @@
               <span>${p.projectTitle}</span>
               <strong>${php(p.contractBudget)}</strong>
             </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderArchives() {
+      const container = document.getElementById('archivedProjectsList');
+      if (!container) return;
+      const archived = getArchivedProjects();
+
+      if (!archived.length) {
+        container.innerHTML = `<p style="color:var(--muted);font-size:13px;margin-top:12px;">No archived projects yet. When a project is finished in <strong>Clients & Projects</strong>, click <em>Mark Project Finished</em> to archive it and all of its transactions here.</p>`;
+        return;
+      }
+
+      container.innerHTML = archived.map(p => {
+        const cleanPhone = String(p.phone || '—').replace(/^'+/, '');
+        const projTx = state.transactions.filter(t => matchesActiveProject(t, p));
+        const projPays = (state.payments || []).filter(pay => matchesActiveProject(pay, p));
+        const expenses = projTx
+          .filter(t => String(t.type || 'Expense').toLowerCase() !== 'client payment')
+          .reduce((s, t) => s + Number(t.amount || 0), 0);
+        const txClientPaid = projTx
+          .filter(t => String(t.type || '').toLowerCase() === 'client payment')
+          .reduce((s, t) => s + Number(t.amount || 0), 0);
+        const sheetClientPaid = projPays.reduce((s, pay) => s + Number(pay.amount !== undefined ? pay.amount : (pay.AmountPaid || 0)), 0);
+        const collected = sheetClientPaid > 0 ? sheetClientPaid : txClientPaid;
+        const budget = Number(p.contractBudget || 0);
+
+        const txRowsHtml = projTx.length ? projTx.map(t => `
+          <tr>
+            <td>${formatDateShort(t.date)}</td>
+            <td>${t.type || 'Expense'}</td>
+            <td>${t.category || '—'}</td>
+            <td>${t.payee || '—'} — ${t.description || ''}</td>
+            <td style="text-align:right;font-weight:700;">${php(t.amount)}</td>
+            <td>${t.receiptUrl ? `<a href="${t.receiptUrl}" target="_blank" style="color:var(--blue);font-weight:700;">View</a>` : '—'}</td>
+          </tr>
+        `).join('') : `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:12px;">No archived expense transactions</td></tr>`;
+
+        const payRowsHtml = projPays.length ? projPays.map(pay => {
+          const amt = Number(pay.amount !== undefined ? pay.amount : (pay.AmountPaid || 0));
+          return `
+            <tr>
+              <td>${formatDateShort(pay.date)}</td>
+              <td>${pay.referenceNo || pay.refNo || pay.reference || '—'}</td>
+              <td>${pay.notes || pay.description || 'Client Payment'}</td>
+              <td>${pay.method || pay.paymentMethod || '—'}</td>
+              <td style="text-align:right;font-weight:700;">${php(amt)}</td>
+            </tr>
+          `;
+        }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:12px;">No archived client payments</td></tr>`;
+
+        return `
+          <div class="directory-card" style="cursor:default;background:#fafcff;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+              <div>
+                <strong style="font-size:15px;">${p.clientName}</strong>
+                <div class="badge-row" style="flex-wrap:wrap;">
+                  <span class="badge-active">Project Finished</span>
+                  <span class="badge-selected" style="background:#475569;">Archived</span>
+                </div>
+              </div>
+              <button type="button" class="btn btn-outline" style="padding:6px 12px;font-size:11.5px;" onclick="restoreProjectFromArchive('${p.id}')">↺ Reopen as Ongoing</button>
+            </div>
+
+            <div style="font-size:12.5px;color:var(--muted);">${p.address} • ${p.projectTitle} (${p.projectCode})</div>
+
+            <div class="dir-meta-grid" style="margin-top:10px;">
+              <div><div class="dir-meta-lbl">Contact Person</div><strong>${p.contactPerson} (${cleanPhone})</strong></div>
+              <div><div class="dir-meta-lbl">Contract Budget</div><strong>${php(budget)}</strong></div>
+              <div><div class="dir-meta-lbl">Total Collected</div><strong class="text-emerald">${php(collected)}</strong></div>
+              <div><div class="dir-meta-lbl">Total Expenses</div><strong class="text-blue">${php(expenses)}</strong></div>
+            </div>
+
+            <details style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
+              <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--navy);">
+                View Archived Transactions (${projTx.length}) & Client Payments (${projPays.length})
+              </summary>
+              <div style="margin-top:10px;">
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:4px;">Archived Expenses & Transfers</div>
+                <div class="table-wrap" style="margin-top:4px;">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Category</th>
+                        <th>Payee & Description</th>
+                        <th style="text-align:right;">Amount</th>
+                        <th>Receipt</th>
+                      </tr>
+                    </thead>
+                    <tbody>${txRowsHtml}</tbody>
+                  </table>
+                </div>
+
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:12px 0 4px;">Archived Client Payments</div>
+                <div class="table-wrap" style="margin-top:4px;">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Reference</th>
+                        <th>Notes / Milestone</th>
+                        <th>Method</th>
+                        <th style="text-align:right;">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody>${payRowsHtml}</tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
           </div>
         `;
       }).join('');
@@ -2412,9 +2708,19 @@
     }
 
     function getProjectFinancialMetrics(proj) {
+      const startVal = document.getElementById('reportStartDate')?.value || '';
+      const endVal = document.getElementById('reportEndDate')?.value || '';
+      const withinRange = (d) => {
+        const ymd = formatDateShort(d);
+        if (!ymd) return true;
+        if (startVal && ymd < startVal) return false;
+        if (endVal && ymd > endVal) return false;
+        return true;
+      };
+
       const budget = proj ? Number(proj.contractBudget || 0) : 0;
-      const projTx = state.transactions.filter(t => matchesActiveProject(t, proj));
-      const projPays = (state.payments || []).filter(p => matchesActiveProject(p, proj));
+      const projTx = state.transactions.filter(t => matchesActiveProject(t, proj) && withinRange(t.date));
+      const projPays = (state.payments || []).filter(p => matchesActiveProject(p, proj) && withinRange(p.date));
       const expenses = projTx
         .filter(t => String(t.type || 'Expense').toLowerCase() !== 'client payment')
         .reduce((s, t) => s + Number(t.amount || 0), 0);
@@ -2635,6 +2941,64 @@
       t.classList.remove('hidden');
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+   // Helper: Strict Monday-to-Sunday window for the current week (no prior week records)
+    function getCurrentMondayToSundayWindow() {
+      const today = new Date();
+      const localDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const jsDay = localDay.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
+      const diffToMonday = jsDay === 0 ? -6 : 1 - jsDay;
+
+      const monday = new Date(localDay);
+      monday.setDate(localDay.getDate() + diffToMonday);
+
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+
+      const toYMD = (d) => {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      };
+
+      return {
+        startStr: toYMD(monday),
+        endStr: toYMD(sunday),
+        label: `${toYMD(monday)} (Mon) to ${toYMD(sunday)} (Sun)`
+      };
+    }
+
+    function setThisWeekRange() {
+      const win = getCurrentMondayToSundayWindow();
+      document.getElementById('reportStartDate').value = win.startStr;
+      document.getElementById('reportEndDate').value = win.endStr;
+      applyReportDateFilter();
+    }
+
+    function applyReportDateFilter() {
+      const startVal = document.getElementById('reportStartDate').value;
+      const endVal = document.getElementById('reportEndDate').value;
+      const headerEl = document.getElementById('reportPeriodHeader');
+      if (headerEl) {
+        headerEl.textContent = (startVal || endVal)
+          ? `Reporting Period: ${startVal || 'Beginning'} to ${endVal || 'Present'}`
+          : 'Reporting Period: All Dates';
+      }
+      renderReports();
+    }
+
+    function clearReportDateFilter() {
+      document.getElementById('reportStartDate').value = '';
+      document.getElementById('reportEndDate').value = '';
+      applyReportDateFilter();
+    }
+
+    function printFilteredReport() {
+      applyReportDateFilter();
+      handleCommentaryInput();
+      window.print();
     }
   </script>
 </body>
