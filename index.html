@@ -1726,32 +1726,26 @@
               <div class="report-kpi-cell">
                 <div class="report-kpi-lbl">Contract Budget</div>
                 <div class="report-kpi-val" id="repKpiBudget">₱0.00</div>
-                <div class="report-kpi-sub">Cumulative contract total</div>
-              </div>
-              <div class="report-kpi-cell">
-                <div class="report-kpi-lbl">Period Client Payments</div>
-                <div class="report-kpi-val" id="repKpiPayments">₱0.00</div>
-                <div class="report-kpi-sub" id="repKpiPaymentsCumSub">Cumulative: ₱0.00</div>
-              </div>
-              <div class="report-kpi-cell">
-                <div class="report-kpi-lbl">Period Expenses</div>
-                <div class="report-kpi-val" id="repKpiExpenses">₱0.00</div>
-                <div class="report-kpi-sub" id="repKpiExpensesCumSub">Cumulative: ₱0.00</div>
               </div>
               <div class="report-kpi-cell">
                 <div class="report-kpi-lbl">Budget Remaining</div>
                 <div class="report-kpi-val" id="repKpiRemaining">₱0.00</div>
-                <div class="report-kpi-sub">Contract − Cumulative Expenses</div>
               </div>
               <div class="report-kpi-cell">
                 <div class="report-kpi-lbl">Uncollected Balance</div>
                 <div class="report-kpi-val" id="repKpiUncollected">₱0.00</div>
-                <div class="report-kpi-sub">Contract − Cumulative Payments</div>
               </div>
               <div class="report-kpi-cell">
-                <div class="report-kpi-lbl">Period Cash Flow</div>
+                <div class="report-kpi-lbl">Net Cash Position</div>
                 <div class="report-kpi-val" id="repKpiCash">₱0.00</div>
-                <div class="report-kpi-sub" id="repKpiCashCumSub">Cumulative Cash: ₱0.00</div>
+              </div>
+              <div class="report-kpi-cell">
+                <div class="report-kpi-lbl">Total Client Payments</div>
+                <div class="report-kpi-val" id="repKpiPayments">₱0.00</div>
+              </div>
+              <div class="report-kpi-cell">
+                <div class="report-kpi-lbl">Total Expenses</div>
+                <div class="report-kpi-val" id="repKpiExpenses">₱0.00</div>
               </div>
             </div>
 
@@ -2826,22 +2820,38 @@
       return `${startVal || 'Beginning'} to ${endVal || 'Present'}`;
     }
 
-    function buildDefaultCommentary(proj, metrics) {
-      const asOf = new Date().toISOString().split('T')[0];
+    function formatCategoryBreakdownSummary(expenseRows) {
+      const grouped = {};
+      (expenseRows || []).forEach(e => {
+        const cat = e.category || 'Uncategorized';
+        grouped[cat] = (grouped[cat] || 0) + Number(e.amount || 0);
+      });
+      const entries = Object.entries(grouped).sort((a, b) => b[1] - a[1]);
+      const total = entries.reduce((sum, [, val]) => sum + val, 0);
+      if (!entries.length || total <= 0) return 'no categorized expenses';
+      return entries
+        .map(([cat, amt]) => `${cat} at ${((amt / total) * 100).toFixed(1)}% (${php(amt)})`)
+        .join(', ');
+    }
+
+    function buildDefaultCommentary(proj, metrics, generatedDateStr) {
+      const asOfDate = generatedDateStr || new Date().toLocaleDateString('en-PH', {
+        year: 'numeric', month: 'long', day: '2-digit'
+      });
       const title = (proj && proj.projectTitle) ? proj.projectTitle : 'Selected Project';
       const code = (proj && proj.projectCode) ? proj.projectCode : 'N/A';
       const client = (proj && proj.clientName) ? proj.clientName : 'Client';
       const periodLabel = metrics.periodLabel;
-      const isFiltered = metrics.isFiltered;
 
-      const cumulativeSentence =
-        `Cumulative project totals as of ${asOf} for "${title}" (${code}, Client: ${client}) show ${php(metrics.cumExpenses)} in total expenses (${metrics.cumBudgetUsedPct.toFixed(1)}% of the ${php(metrics.budget)} contract budget), leaving a cumulative Budget Remaining of ${php(metrics.budgetRemaining)}. Cumulative client payments stand at ${php(metrics.cumClientPaid)} (${metrics.cumCollectionPct.toFixed(1)}% collected), resulting in an Uncollected Balance of ${php(metrics.uncollected)} and a cumulative cash position of ${php(metrics.cumCashPosition)}.`;
+      const periodBreakdown = formatCategoryBreakdownSummary(metrics.expenseRows);
+      const periodSentence = metrics.isFiltered
+        ? `For the selected period (${periodLabel}), total expenses amounted to ${php(metrics.periodExpenses)} with ${periodBreakdown}, alongside ${php(metrics.periodClientPaid)} in client payments and ${php(metrics.periodCashFlow)} in period cash flow.`
+        : `Across all dates, total expenses amount to ${php(metrics.cumExpenses)} with ${periodBreakdown}, alongside ${php(metrics.cumClientPaid)} in total client payments.`;
 
-      if (!isFiltered) {
-        return cumulativeSentence;
-      }
+      const overallSentence =
+        `As of ${asOfDate}, project ${title} (${code}) for client ${client} has utilized ${metrics.cumBudgetUsedPct.toFixed(1)}% (${php(metrics.cumExpenses)}) of the ${php(metrics.budget)} contract budget, leaving ${php(metrics.budgetRemaining)} in budget remaining, ${php(metrics.uncollected)} in uncollected balance, and a net cash position of ${php(metrics.cumCashPosition)} (total client payments of ${php(metrics.cumClientPaid)} less total expenses of ${php(metrics.cumExpenses)}).`;
 
-      return `${cumulativeSentence} For the filtered reporting period (${periodLabel}), period client payments totaled ${php(metrics.periodClientPaid)} and period expenses totaled ${php(metrics.periodExpenses)}, yielding a period net cash flow of ${php(metrics.periodCashFlow)} (while Budget Remaining and Uncollected Balance remain anchored to cumulative project totals).`;
+      return `${periodSentence} ${overallSentence}`;
     }
 
     function getProjectFinancialMetrics(proj) {
@@ -2938,9 +2948,10 @@
       const proj = getActiveProject();
       const m = getProjectFinancialMetrics(proj);
       const key = proj ? String(proj.id || proj.projectCode) : 'default';
+      const genDate = new Date().toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: '2-digit' });
       const commentary = customCommentaryByProject[key] !== undefined
         ? customCommentaryByProject[key]
-        : buildDefaultCommentary(proj, m);
+        : buildDefaultCommentary(proj, m, genDate);
 
       const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const lines = [
@@ -2974,8 +2985,8 @@
         lines.push(['Payment', formatDateShort(p.date), p.referenceNo || p.refNo || '', p.notes || p.description || '', p.method || p.paymentMethod || '', amt].map(esc).join(','));
       });
 
-      const blob = new Blob([lines.join('')], 
-      { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob([lines.join('')],
+       { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -3008,20 +3019,22 @@
         ? `${proj.projectTitle || proj.clientName} (${proj.projectCode}) • ${proj.clientName}${proj.address ? ' — ' + proj.address : ''}`
         : 'No Project Selected';
 
+      const nowObj = new Date();
+      const generatedDateStr = nowObj.toLocaleDateString('en-PH', {
+        year: 'numeric', month: 'long', day: '2-digit'
+      });
+
       document.getElementById('repKpiBudget').textContent = php(m.budget);
-      document.getElementById('repKpiPayments').textContent = php(m.periodClientPaid);
-      document.getElementById('repKpiPaymentsCumSub').textContent = `Cumulative: ${php(m.cumClientPaid)}`;
-      document.getElementById('repKpiExpenses').textContent = php(m.periodExpenses);
-      document.getElementById('repKpiExpensesCumSub').textContent = `Cumulative: ${php(m.cumExpenses)}`;
       document.getElementById('repKpiRemaining').textContent = php(m.budgetRemaining);
       document.getElementById('repKpiUncollected').textContent = php(m.uncollected);
-      document.getElementById('repKpiCash').textContent = php(m.periodCashFlow);
-      document.getElementById('repKpiCashCumSub').textContent = `Cumulative Cash: ${php(m.cumCashPosition)}`;
+      document.getElementById('repKpiCash').textContent = php(m.cumCashPosition);
+      document.getElementById('repKpiPayments').textContent = php(m.cumClientPaid);
+      document.getElementById('repKpiExpenses').textContent = php(m.cumExpenses);
 
       const key = proj ? String(proj.id || proj.projectCode) : 'default';
       const commentaryText = customCommentaryByProject[key] !== undefined
         ? customCommentaryByProject[key]
-        : buildDefaultCommentary(proj, m);
+        : buildDefaultCommentary(proj, m, generatedDateStr);
 
       const ta = document.getElementById('repCommentaryInput');
       if (ta && document.activeElement !== ta) {
