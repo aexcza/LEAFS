@@ -692,13 +692,111 @@
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    /* ================= PRINT / COMPLETE FINANCIAL REPORT STYLES ================= */
+    /* ================= AESTHETIC FILTER TOOLBAR & REPORT STYLES ================= */
+    .filter-toolbar-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .filter-toolbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .filter-toolbar-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #475569;
+    }
+    .period-pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--blue-bg);
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+    .filter-toolbar-controls {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+    .filter-date-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .filter-date-field label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+    }
+    .filter-date-input {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--text);
+      outline: none;
+    }
+    .filter-date-input:focus {
+      border-color: var(--navy);
+    }
+    .filter-btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-filter {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      transition: 0.15s;
+    }
+    .btn-filter:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+    .btn-filter-apply {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+    .btn-filter-apply:hover {
+      background: var(--navy-hover);
+    }
+
     .report-preview-card {
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 24px;
-      margin-top: 16px;
+      margin-top: 12px;
       color: #0f172a;
     }
     .report-top-meta {
@@ -760,6 +858,11 @@
       color: #0f172a;
       margin-top: 3px;
     }
+    .report-kpi-sub {
+      font-size: 10.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
     .report-sec-heading {
       font-size: 11px;
       font-weight: 800;
@@ -772,7 +875,7 @@
     }
     .report-commentary-textarea {
       width: 100%;
-      min-height: 86px;
+      min-height: 92px;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       padding: 10px 12px;
@@ -1571,7 +1674,7 @@
           <div class="card-header-row no-print" style="flex-wrap:wrap;">
             <div>
               <div class="card-title">Complete Financial Report & Category Breakdown</div>
-              <div class="card-sub">Edit financial commentary, then print or export the report</div>
+              <div class="card-sub">Filter reporting period, edit financial commentary, and print or export</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-outline" onclick="resetCommentaryToDefault()">↺ Reset Commentary</button>
@@ -1580,25 +1683,27 @@
             </div>
           </div>
 
-          <!-- Date Range Filter Toolbar (Hidden when printing) -->
-          <div class="report-filters no-print" style="display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-bottom: 16px;">
-            <div>
-              <label for="reportStartDate" style="display: block; font-size: 12px; margin-bottom: 4px;">From Date</label>
-              <input type="date" id="reportStartDate" class="input" style="padding:8px 10px;width:auto;" />
+          <!-- Aesthetic Rounded Filter Toolbar with Active Reporting Period Pill -->
+          <div class="filter-toolbar-card no-print">
+            <div class="filter-toolbar-top">
+              <span class="filter-toolbar-title">Reporting Period Filter</span>
+              <span class="period-pill-badge" id="reportPeriodBadge">Period: All Dates</span>
             </div>
-            <div>
-              <label for="reportEndDate" style="display: block; font-size: 12px; margin-bottom: 4px;">To Date</label>
-              <input type="date" id="reportEndDate" class="input" style="padding:8px 10px;width:auto;" />
+            <div class="filter-toolbar-controls">
+              <div class="filter-date-field">
+                <label for="reportStartDate">From Date</label>
+                <input type="date" id="reportStartDate" class="filter-date-input" />
+              </div>
+              <div class="filter-date-field">
+                <label for="reportEndDate">To Date</label>
+                <input type="date" id="reportEndDate" class="filter-date-input" />
+              </div>
+              <div class="filter-btn-group">
+                <button type="button" class="btn-filter" onclick="setThisWeekRange()">This Week</button>
+                <button type="button" class="btn-filter btn-filter-apply" onclick="applyReportDateFilter()">Apply Filter</button>
+                <button type="button" class="btn-filter" onclick="clearReportDateFilter()">All Dates</button>
+              </div>
             </div>
-            <button type="button" class="btn btn-outline" style="padding:8px 14px;" onclick="setThisWeekRange()">This Week (Mon–Sun)</button>
-            <button type="button" class="btn btn-outline" style="padding:8px 14px;" onclick="applyReportDateFilter()">Apply Filter</button>
-            <button type="button" class="btn btn-outline" style="padding:8px 14px;" onclick="clearReportDateFilter()">All Dates</button>
-            <button type="button" class="btn btn-primary" style="padding:8px 14px;" onclick="printFilteredReport()">Print / Save PDF</button>
-          </div>
-
-          <!-- Dynamic Header Shown on Both Screen & Printed PDF -->
-          <div id="reportPeriodHeader" style="margin-bottom: 12px; font-weight: 600;">
-            Reporting Period: All Dates
           </div>
 
           <div id="printableReportArea" class="report-preview-card">
@@ -1608,8 +1713,8 @@
                 <div class="report-doc-sub" id="repGeneratedAt">Generated —</div>
               </div>
               <div style="text-align:right;font-size:11.5px;color:#475569;">
-                <div><strong>Status:</strong> <span id="repProjStatus">Active</span></div>
-                <div id="repProjCodeBadge">RES-2026-002</div>
+                <div><strong>Reporting Period:</strong> <span id="repPeriodSummaryText">All Dates</span></div>
+                <div><strong>Status:</strong> <span id="repProjStatus">Active</span> • <span id="repProjCodeBadge">RES-2026-002</span></div>
               </div>
             </div>
 
@@ -1621,26 +1726,32 @@
               <div class="report-kpi-cell">
                 <div class="report-kpi-lbl">Contract Budget</div>
                 <div class="report-kpi-val" id="repKpiBudget">₱0.00</div>
+                <div class="report-kpi-sub">Cumulative contract total</div>
               </div>
               <div class="report-kpi-cell">
-                <div class="report-kpi-lbl">Total Client Payments</div>
+                <div class="report-kpi-lbl">Period Client Payments</div>
                 <div class="report-kpi-val" id="repKpiPayments">₱0.00</div>
+                <div class="report-kpi-sub" id="repKpiPaymentsCumSub">Cumulative: ₱0.00</div>
               </div>
               <div class="report-kpi-cell">
-                <div class="report-kpi-lbl">Total Expenses</div>
+                <div class="report-kpi-lbl">Period Expenses</div>
                 <div class="report-kpi-val" id="repKpiExpenses">₱0.00</div>
+                <div class="report-kpi-sub" id="repKpiExpensesCumSub">Cumulative: ₱0.00</div>
               </div>
               <div class="report-kpi-cell">
                 <div class="report-kpi-lbl">Budget Remaining</div>
                 <div class="report-kpi-val" id="repKpiRemaining">₱0.00</div>
+                <div class="report-kpi-sub">Contract − Cumulative Expenses</div>
               </div>
               <div class="report-kpi-cell">
                 <div class="report-kpi-lbl">Uncollected Balance</div>
                 <div class="report-kpi-val" id="repKpiUncollected">₱0.00</div>
+                <div class="report-kpi-sub">Contract − Cumulative Payments</div>
               </div>
               <div class="report-kpi-cell">
-                <div class="report-kpi-lbl">Net Cash Position</div>
+                <div class="report-kpi-lbl">Period Cash Flow</div>
                 <div class="report-kpi-val" id="repKpiCash">₱0.00</div>
+                <div class="report-kpi-sub" id="repKpiCashCumSub">Cumulative Cash: ₱0.00</div>
               </div>
             </div>
 
@@ -1653,7 +1764,7 @@
             ></textarea>
             <div id="repCommentaryPrintView" class="report-commentary-print"></div>
 
-            <div class="report-sec-heading">Project Expenses & Disbursements</div>
+            <div class="report-sec-heading">Project Expenses & Disbursements (Filtered Period)</div>
             <div class="table-wrap" style="margin-top:6px;">
               <table>
                 <thead>
@@ -1669,7 +1780,7 @@
               </table>
             </div>
 
-            <div class="report-sec-heading">Client Payments & Collections</div>
+            <div class="report-sec-heading">Client Payments & Collections (Filtered Period)</div>
             <div class="table-wrap" style="margin-top:6px;">
               <table>
                 <thead>
@@ -1685,13 +1796,13 @@
               </table>
             </div>
 
-            <div class="report-sec-heading">Category Breakdown</div>
+            <div class="report-sec-heading">Category Breakdown (Filtered Period)</div>
             <div id="categoryReportList" style="margin-top:8px;"></div>
 
             <div class="report-util-bar">
               <div>
-                <strong>BUDGET VS. ACTUAL UTILIZATION</strong> &nbsp;•&nbsp;
-                <span id="repUtilSummaryText">Budget Used: 0.0% • Collection Rate: 0.0%</span>
+                <strong>CUMULATIVE BUDGET VS. ACTUAL UTILIZATION</strong> &nbsp;•&nbsp;
+                <span id="repUtilSummaryText">Cumulative Budget Used: 0.0% • Cumulative Collection Rate: 0.0%</span>
               </div>
               <strong id="repUtilRatioText">₱0.00 / ₱0.00</strong>
             </div>
@@ -2708,56 +2819,95 @@
       return String(d).split('T')[0];
     }
 
+    function getActivePeriodLabel() {
+      const startVal = document.getElementById('reportStartDate')?.value || '';
+      const endVal = document.getElementById('reportEndDate')?.value || '';
+      if (!startVal && !endVal) return 'All Dates';
+      return `${startVal || 'Beginning'} to ${endVal || 'Present'}`;
+    }
+
     function buildDefaultCommentary(proj, metrics) {
       const asOf = new Date().toISOString().split('T')[0];
       const title = (proj && proj.projectTitle) ? proj.projectTitle : 'Selected Project';
       const code = (proj && proj.projectCode) ? proj.projectCode : 'N/A';
       const client = (proj && proj.clientName) ? proj.clientName : 'Client';
-      return `As of ${asOf}, project "${title}" (${code}) for client "${client}" has utilized ${metrics.budgetUsedPct.toFixed(1)}% (${php(metrics.expenses)}) of its ${php(metrics.budget)} contract budget, leaving ${php(metrics.budgetRemaining)} in remaining budget. Total client collections stand at ${php(metrics.clientPaid)} (${metrics.collectionPct.toFixed(1)}%), resulting in a net cash position of ${php(metrics.cashPosition)} and an uncollected receivable balance of ${php(metrics.uncollected)}.`;
+      const periodLabel = metrics.periodLabel;
+      const isFiltered = metrics.isFiltered;
+
+      const cumulativeSentence =
+        `Cumulative project totals as of ${asOf} for "${title}" (${code}, Client: ${client}) show ${php(metrics.cumExpenses)} in total expenses (${metrics.cumBudgetUsedPct.toFixed(1)}% of the ${php(metrics.budget)} contract budget), leaving a cumulative Budget Remaining of ${php(metrics.budgetRemaining)}. Cumulative client payments stand at ${php(metrics.cumClientPaid)} (${metrics.cumCollectionPct.toFixed(1)}% collected), resulting in an Uncollected Balance of ${php(metrics.uncollected)} and a cumulative cash position of ${php(metrics.cumCashPosition)}.`;
+
+      if (!isFiltered) {
+        return cumulativeSentence;
+      }
+
+      return `${cumulativeSentence} For the filtered reporting period (${periodLabel}), period client payments totaled ${php(metrics.periodClientPaid)} and period expenses totaled ${php(metrics.periodExpenses)}, yielding a period net cash flow of ${php(metrics.periodCashFlow)} (while Budget Remaining and Uncollected Balance remain anchored to cumulative project totals).`;
     }
 
     function getProjectFinancialMetrics(proj) {
       const startVal = document.getElementById('reportStartDate')?.value || '';
       const endVal = document.getElementById('reportEndDate')?.value || '';
+      const isFiltered = Boolean(startVal || endVal);
+      const periodLabel = getActivePeriodLabel();
+
       const withinRange = (d) => {
+        if (!isFiltered) return true;
         const ymd = formatDateShort(d);
-        if (!ymd) return true;
+        if (!ymd) return false;
         if (startVal && ymd < startVal) return false;
         if (endVal && ymd > endVal) return false;
         return true;
       };
 
       const budget = proj ? Number(proj.contractBudget || 0) : 0;
-      const projTx = state.transactions.filter(t => matchesActiveProject(t, proj) && withinRange(t.date));
-      const projPays = (state.payments || []).filter(p => matchesActiveProject(p, proj) && withinRange(p.date));
-      const expenses = projTx
-        .filter(t => String(t.type || 'Expense').toLowerCase() !== 'client payment')
-        .reduce((s, t) => s + Number(t.amount || 0), 0);
-      const txClientPaid = projTx
-        .filter(t => String(t.type || '').toLowerCase() === 'client payment')
-        .reduce((s, t) => s + Number(t.amount || 0), 0);
-      const sheetClientPaid = projPays.reduce((s, p) => s + Number(p.amount !== undefined ? p.amount : (p.AmountPaid || 0)), 0);
-      const clientPaid = sheetClientPaid > 0 ? sheetClientPaid : txClientPaid;
-      const budgetRemaining = budget - expenses;
-      const uncollected = Math.max(0, budget - clientPaid);
-      const cashPosition = clientPaid - expenses;
-      const budgetUsedPct = budget > 0 ? Math.min(100, (expenses / budget) * 100) : 0;
-      const collectionPct = budget > 0 ? Math.min(100, (clientPaid / budget) * 100) : 0;
 
-      const expenseRows = projTx.filter(t => String(t.type || 'Expense').toLowerCase() !== 'client payment');
-      const paymentRows = projPays.length
-        ? projPays
-        : projTx.filter(t => String(t.type || '').toLowerCase() === 'client payment');
+      // Cumulative (all-time project) rows & totals
+      const allProjTx = state.transactions.filter(t => matchesActiveProject(t, proj));
+      const allProjPays = (state.payments || []).filter(p => matchesActiveProject(p, proj));
+
+      const allExpenseRows = allProjTx.filter(t => String(t.type || 'Expense').toLowerCase() !== 'client payment');
+      const allPaymentRows = allProjPays.length
+        ? allProjPays
+        : allProjTx.filter(t => String(t.type || '').toLowerCase() === 'client payment');
+
+      const cumExpenses = allExpenseRows.reduce((s, t) => s + Number(t.amount || 0), 0);
+      const cumClientPaid = allPaymentRows.reduce((s, p) => {
+        const amt = p.amount !== undefined ? p.amount : (p.AmountPaid || 0);
+        return s + Number(amt || 0);
+      }, 0);
+
+      // Anchored strictly to cumulative project totals
+      const budgetRemaining = budget - cumExpenses;
+      const uncollected = Math.max(0, budget - cumClientPaid);
+      const cumCashPosition = cumClientPaid - cumExpenses;
+      const cumBudgetUsedPct = budget > 0 ? Math.min(100, (cumExpenses / budget) * 100) : 0;
+      const cumCollectionPct = budget > 0 ? Math.min(100, (cumClientPaid / budget) * 100) : 0;
+
+      // Period-filtered rows & cash flow
+      const expenseRows = allExpenseRows.filter(t => withinRange(t.date));
+      const paymentRows = allPaymentRows.filter(p => withinRange(p.date));
+
+      const periodExpenses = expenseRows.reduce((s, t) => s + Number(t.amount || 0), 0);
+      const periodClientPaid = paymentRows.reduce((s, p) => {
+        const amt = p.amount !== undefined ? p.amount : (p.AmountPaid || 0);
+        return s + Number(amt || 0);
+      }, 0);
+      const periodCashFlow = periodClientPaid - periodExpenses;
 
       return {
         budget,
-        expenses,
-        clientPaid,
+        isFiltered,
+        periodLabel,
+        cumExpenses,
+        cumClientPaid,
+        cumCashPosition,
+        cumBudgetUsedPct,
+        cumCollectionPct,
         budgetRemaining,
         uncollected,
-        cashPosition,
-        budgetUsedPct,
-        collectionPct,
+        periodExpenses,
+        periodClientPaid,
+        periodCashFlow,
         expenseRows,
         paymentRows
       };
@@ -2798,15 +2948,19 @@
         ['Project Title', proj ? proj.projectTitle : ''].map(esc).join(','),
         ['Project Code', proj ? proj.projectCode : ''].map(esc).join(','),
         ['Client Name', proj ? proj.clientName : ''].map(esc).join(','),
-        ['Contract Budget', m.budget].map(esc).join(','),
-        ['Total Client Payments', m.clientPaid].map(esc).join(','),
-        ['Total Expenses', m.expenses].map(esc).join(','),
-        ['Budget Remaining', m.budgetRemaining].map(esc).join(','),
-        ['Uncollected Balance', m.uncollected].map(esc).join(','),
-        ['Net Cash Position', m.cashPosition].map(esc).join(','),
+        ['Reporting Period', m.periodLabel].map(esc).join(','),
+        ['Contract Budget (Cumulative)', m.budget].map(esc).join(','),
+        ['Budget Remaining (Cumulative)', m.budgetRemaining].map(esc).join(','),
+        ['Uncollected Balance (Cumulative)', m.uncollected].map(esc).join(','),
+        ['Cumulative Client Payments', m.cumClientPaid].map(esc).join(','),
+        ['Cumulative Expenses', m.cumExpenses].map(esc).join(','),
+        ['Cumulative Cash Position', m.cumCashPosition].map(esc).join(','),
+        ['Period Client Payments', m.periodClientPaid].map(esc).join(','),
+        ['Period Expenses', m.periodExpenses].map(esc).join(','),
+        ['Period Cash Flow', m.periodCashFlow].map(esc).join(','),
         ['Financial Commentary', commentary].map(esc).join(','),
         [],
-        ['EXPENSES', 'Date', 'Category', 'Payee', 'Description', 'Amount'].map(esc).join(',')
+        ['PERIOD EXPENSES', 'Date', 'Category', 'Payee', 'Description', 'Amount'].map(esc).join(',')
       ];
 
       m.expenseRows.forEach(e => {
@@ -2814,14 +2968,14 @@
       });
 
       lines.push([]);
-      lines.push(['CLIENT PAYMENTS', 'Date', 'Reference', 'Description', 'Method', 'Amount'].map(esc).join(','));
+      lines.push(['PERIOD CLIENT PAYMENTS', 'Date', 'Reference', 'Description', 'Method', 'Amount'].map(esc).join(','));
       m.paymentRows.forEach(p => {
         const amt = Number(p.amount !== undefined ? p.amount : (p.AmountPaid || 0));
         lines.push(['Payment', formatDateShort(p.date), p.referenceNo || p.refNo || '', p.notes || p.description || '', p.method || p.paymentMethod || '', amt].map(esc).join(','));
       });
 
-      const blob = new Blob([lines.join('')],
-       { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob([lines.join('')], 
+      { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -2842,6 +2996,11 @@
         hour: '2-digit', minute: '2-digit'
       });
 
+      const badgeEl = document.getElementById('reportPeriodBadge');
+      if (badgeEl) badgeEl.textContent = `Period: ${m.periodLabel}`;
+      const repPeriodEl = document.getElementById('repPeriodSummaryText');
+      if (repPeriodEl) repPeriodEl.textContent = m.periodLabel;
+
       document.getElementById('repGeneratedAt').textContent = `Generated ${nowStr}`;
       document.getElementById('repProjStatus').textContent = (proj && proj.status) ? proj.status : 'Active';
       document.getElementById('repProjCodeBadge').textContent = (proj && proj.projectCode) ? proj.projectCode : '';
@@ -2850,11 +3009,14 @@
         : 'No Project Selected';
 
       document.getElementById('repKpiBudget').textContent = php(m.budget);
-      document.getElementById('repKpiPayments').textContent = php(m.clientPaid);
-      document.getElementById('repKpiExpenses').textContent = php(m.expenses);
+      document.getElementById('repKpiPayments').textContent = php(m.periodClientPaid);
+      document.getElementById('repKpiPaymentsCumSub').textContent = `Cumulative: ${php(m.cumClientPaid)}`;
+      document.getElementById('repKpiExpenses').textContent = php(m.periodExpenses);
+      document.getElementById('repKpiExpensesCumSub').textContent = `Cumulative: ${php(m.cumExpenses)}`;
       document.getElementById('repKpiRemaining').textContent = php(m.budgetRemaining);
       document.getElementById('repKpiUncollected').textContent = php(m.uncollected);
-      document.getElementById('repKpiCash').textContent = php(m.cashPosition);
+      document.getElementById('repKpiCash').textContent = php(m.periodCashFlow);
+      document.getElementById('repKpiCashCumSub').textContent = `Cumulative Cash: ${php(m.cumCashPosition)}`;
 
       const key = proj ? String(proj.id || proj.projectCode) : 'default';
       const commentaryText = customCommentaryByProject[key] !== undefined
@@ -2877,7 +3039,7 @@
             <td style="text-align:right;font-weight:700;">${php(e.amount)}</td>
           </tr>
         `).join('')
-        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:12px;">No expenses recorded for this project</td></tr>`;
+        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:12px;">No expenses recorded for this period</td></tr>`;
 
       document.getElementById('repPaymentsTableBody').innerHTML = m.paymentRows.length
         ? m.paymentRows.map(p => {
@@ -2892,7 +3054,7 @@
             </tr>
           `;
         }).join('')
-        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:12px;">No client payments recorded for this project</td></tr>`;
+        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:12px;">No client payments recorded for this period</td></tr>`;
 
       const grouped = {};
       m.expenseRows.forEach(e => {
@@ -2906,16 +3068,16 @@
           const pct = total > 0 ? ((amt / total) * 100).toFixed(1) : 0;
           return `
             <div class="meter-box">
-              <div class="meter-top"><span>${cat} (${pct}%)</span><span>${php(amt)}</span></div>
+              <div class="meter-top"><span>${cat} (${pct}% of period expenses)</span><span>${php(amt)}</span></div>
               <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
             </div>
           `;
         }).join('')
-        : `<p style="color:var(--muted);font-size:13px;">Record project expenses to generate category analytics.</p>`;
+        : `<p style="color:var(--muted);font-size:13px;">No period expenses to generate category analytics.</p>`;
 
       document.getElementById('repUtilSummaryText').textContent =
-        `Budget Used: ${m.budgetUsedPct.toFixed(1)}% • Collection Rate: ${m.collectionPct.toFixed(1)}%`;
-      document.getElementById('repUtilRatioText').textContent = `${php(m.expenses)} / ${php(m.budget)}`;
+        `Budget Used: ${m.cumBudgetUsedPct.toFixed(1)}% • Collection Rate: ${m.cumCollectionPct.toFixed(1)}%`;
+      document.getElementById('repUtilRatioText').textContent = `${php(m.cumExpenses)} / ${php(m.budget)}`;
       document.getElementById('repFooterNote').textContent = `Financial Report • Generated on ${nowStr}`;
     }
 
@@ -2992,14 +3154,6 @@
     }
 
     function applyReportDateFilter() {
-      const startVal = document.getElementById('reportStartDate').value;
-      const endVal = document.getElementById('reportEndDate').value;
-      const headerEl = document.getElementById('reportPeriodHeader');
-      if (headerEl) {
-        headerEl.textContent = (startVal || endVal)
-          ? `Reporting Period: ${startVal || 'Beginning'} to ${endVal || 'Present'}`
-          : 'Reporting Period: All Dates';
-      }
       renderReports();
     }
 
@@ -3007,12 +3161,6 @@
       document.getElementById('reportStartDate').value = '';
       document.getElementById('reportEndDate').value = '';
       applyReportDateFilter();
-    }
-
-    function printFilteredReport() {
-      applyReportDateFilter();
-      handleCommentaryInput();
-      window.print();
     }
   </script>
 </body>
