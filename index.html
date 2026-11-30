@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -1175,7 +1175,7 @@
               <div class="card-title">Attention Center</div>
               <div class="card-sub">Items that may need action</div>
             </div>
-            <span class="icon-pill" style="width:28px;height:28px;font-size:12px;font-weight:700;" id="attentionCount">1</span>
+            <span class="icon-pill" style="width:28px;height:28px;font-size:12px;font-weight:700;" id="attentionCount">0</span>
           </div>
 
           <div class="active-project-banner" id="attentionAlertBox">
@@ -1443,6 +1443,7 @@
           <div id="clientsDirectoryList"></div>
         </section>
       </div>
+
       <!-- ================================================================= -->
       <!-- VIEW 3B: ARCHIVED PROJECTS                                        -->
       <!-- ================================================================= -->
@@ -1513,8 +1514,9 @@
             </div>
             <button type="submit" class="btn btn-primary">+ Record Client Payment</button>
           </form>
+        </section>
 
-          <section class="card">
+        <section class="card">
           <div class="card-title">Client Payment Ledger</div>
           <div class="card-sub">Recorded client payments & collections for the active project</div>
           <div class="table-wrap">
@@ -1531,8 +1533,6 @@
               <tbody id="clientPaymentsTableBody"></tbody>
             </table>
           </div>
-        </section>
-
         </section>
       </div>
 
@@ -1581,25 +1581,26 @@
           </div>
 
           <!-- Date Range Filter Toolbar (Hidden when printing) -->
-<div class="report-filters no-print" style="display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-bottom: 16px;">
-  <div>
-    <label for="reportStartDate" style="display: block; font-size: 12px; margin-bottom: 4px;">From Date</label>
-    <input type="date" id="reportStartDate" />
-  </div>
-  <div>
-    <label for="reportEndDate" style="display: block; font-size: 12px; margin-bottom: 4px;">To Date</label>
-    <input type="date" id="reportEndDate" />
-  </div>
-  <button type="button" onclick="setThisWeekRange()">This Week (Sun–Sat)</button>
-  <button type="button" onclick="applyReportDateFilter()">Apply Filter</button>
-  <button type="button" onclick="clearReportDateFilter()">All Dates</button>
-  <button type="button" onclick="printFilteredReport()">Print / Save PDF</button>
-</div>
+          <div class="report-filters no-print" style="display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-bottom: 16px;">
+            <div>
+              <label for="reportStartDate" style="display: block; font-size: 12px; margin-bottom: 4px;">From Date</label>
+              <input type="date" id="reportStartDate" class="input" style="padding:8px 10px;width:auto;" />
+            </div>
+            <div>
+              <label for="reportEndDate" style="display: block; font-size: 12px; margin-bottom: 4px;">To Date</label>
+              <input type="date" id="reportEndDate" class="input" style="padding:8px 10px;width:auto;" />
+            </div>
+            <button type="button" class="btn btn-outline" style="padding:8px 14px;" onclick="setThisWeekRange()">This Week (Mon–Sun)</button>
+            <button type="button" class="btn btn-outline" style="padding:8px 14px;" onclick="applyReportDateFilter()">Apply Filter</button>
+            <button type="button" class="btn btn-outline" style="padding:8px 14px;" onclick="clearReportDateFilter()">All Dates</button>
+            <button type="button" class="btn btn-primary" style="padding:8px 14px;" onclick="printFilteredReport()">Print / Save PDF</button>
+          </div>
 
-<!-- Dynamic Header Shown on Both Screen & Printed PDF -->
-<div id="reportPeriodHeader" style="margin-bottom: 12px; font-weight: 600;">
-  Reporting Period: All Dates
-</div>
+          <!-- Dynamic Header Shown on Both Screen & Printed PDF -->
+          <div id="reportPeriodHeader" style="margin-bottom: 12px; font-weight: 600;">
+            Reporting Period: All Dates
+          </div>
+
           <div id="printableReportArea" class="report-preview-card">
             <div class="report-top-meta">
               <div>
@@ -1714,8 +1715,6 @@
           </div>
         </section>
       </div>
-
-      
 
       <!-- ================================================================= -->
       <!-- VIEW 8: AUDIT TRAIL                                               -->
@@ -1913,6 +1912,10 @@
       btn.textContent = 'Verify Admin & Create Account';
 
       if (res.status === 'ok') {
+        document.getElementById('regAdminPass').value = '';
+        document.getElementById('regName').value = '';
+        document.getElementById('regEmail').value = '';
+        document.getElementById('regPassword').value = '';
         showToast('Account created & saved to Google Sheets!');
         await fetchCloudAccounts();
         switchAuthTab('login');
@@ -2172,10 +2175,13 @@
       document.getElementById('healthUncollectedVal').textContent = php(uncollected);
 
       // Attention Center & Summary
+      const attCountEl = document.getElementById('attentionCount');
       if (cashPosition < 0) {
+        if (attCountEl) attCountEl.textContent = '1';
         document.getElementById('attentionTitle').textContent = 'Cash deficit detected';
         document.getElementById('attentionDesc').textContent = `Expenses exceed collected client payments by ${php(Math.abs(cashPosition))}.`;
       } else {
+        if (attCountEl) attCountEl.textContent = '0';
         document.getElementById('attentionTitle').textContent = 'All project accounts balanced';
         document.getElementById('attentionDesc').textContent = 'No urgent collection or deficit alerts.';
       }
@@ -2196,8 +2202,6 @@
       document.getElementById('donutLeftVal').textContent = php(Math.max(0, budgetRemaining));
 
       // Recent Transactions Table
-
-      
       const q = (document.getElementById('dashSearchInput').value || '').toLowerCase();
       const typeFilter = document.getElementById('dashTypeFilter').value;
       const filtered = projTx.filter(t => {
@@ -2317,7 +2321,7 @@
 
     async function deleteTx(id) {
       const proj = getActiveProject();
-      await callCloud({ action: 'deleteTransaction', id, projectCode: proj ? proj.projectCode : '', actor: currentUser.name });
+      await callCloud({ action: 'deleteTransaction', id, projectCode: proj ? proj.projectCode : '', actor: currentUser ? currentUser.name : 'LIWO Admin' });
       await syncFromCloud(false);
       showToast('Entry removed from Google Sheets');
     }
@@ -2384,7 +2388,9 @@
       const txCount = state.transactions.filter(t => matchesActiveProject(t, p)).length;
       const payCount = (state.payments || []).filter(pay => matchesActiveProject(pay, p)).length;
       const ok = confirm(
-        `Mark "${p.clientName} (${p.projectCode})" as Project Finished?\n\n` +
+        `Mark "${p.clientName} (${p.projectCode})" as Project Finished?
+
+` +
         `This will move the project and all ${txCount} transaction(s) & ${payCount} payment(s) to Archives.`
       );
       if (!ok) return;
@@ -2446,8 +2452,6 @@
       container.innerHTML = ongoing.map(p => {
         const isSel = String(p.id) === String(state.activeProjectId);
         const cleanPhone = String(p.phone || '—').replace(/^'+/, '');
-        const finished = isProjectFinished(p);
-        const statusLabel = finished ? 'Project Finished' : 'Ongoing Project';
         return `
           <div class="directory-card ${isSel ? 'selected' : ''}" onclick="selectActiveProject('${p.id}')">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
@@ -2458,7 +2462,7 @@
               </div>
             </div>
             <div class="badge-row" style="flex-wrap:wrap;">
-              <span class="badge-active" style="background:#eff6ff;color:#1d4ed8;">${statusLabel}</span>
+              <span class="badge-active" style="background:#eff6ff;color:#1d4ed8;">Ongoing Project</span>
               <span class="badge-active">${p.status || 'Active'}</span>
               ${isSel ? '<span class="badge-selected">Selected</span>' : ''}
             </div>
@@ -2641,7 +2645,7 @@
       if (!proj) return;
       await callCloud({
         action: 'saveClientPayment',
-        actor: currentUser.name,
+        actor: currentUser ? currentUser.name : 'LIWO Admin',
         payment: {
           projectId: proj.id,
           projectCode: proj.projectCode,
@@ -2649,11 +2653,13 @@
           payer: proj.clientName,
           amount: Number(document.getElementById('payAmount').value),
           method: document.getElementById('payMethod').value,
-          referenceNo: document.getElementById('payRef').value,
-          notes: document.getElementById('payNotes').value
+          referenceNo: document.getElementById('payRef').value.trim(),
+          notes: document.getElementById('payNotes').value.trim()
         }
       });
       document.getElementById('payAmount').value = '';
+      document.getElementById('payRef').value = '';
+      document.getElementById('payNotes').value = '';
       await syncFromCloud(false);
       showToast('Client payment recorded to cloud');
     }
@@ -2664,16 +2670,19 @@
       if (!proj) return;
       await callCloud({
         action: 'saveBill',
-        actor: currentUser.name,
+        actor: currentUser ? currentUser.name : 'LIWO Admin',
         bill: {
           projectId: proj.id,
           projectCode: proj.projectCode,
-          supplier: document.getElementById('billSupplier').value,
+          supplier: document.getElementById('billSupplier').value.trim(),
           dueDate: document.getElementById('billDue').value,
-          description: document.getElementById('billDesc').value,
+          description: document.getElementById('billDesc').value.trim(),
           amount: Number(document.getElementById('billAmount').value)
         }
       });
+      document.getElementById('billSupplier').value = '';
+      document.getElementById('billDesc').value = '';
+      document.getElementById('billAmount').value = '';
       await syncFromCloud(false);
       showToast('Payable bill saved');
     }
@@ -2687,7 +2696,7 @@
           <td>${b.description}</td>
           <td>${b.dueDate}</td>
           <td>${php(b.amount)}</td>
-          <td><span class="badge-active">${b.status}</span></td>
+          <td><span class="badge-active">${b.status || 'Pending'}</span></td>
         </tr>
       `).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No pending bills</td></tr>`;
     }
@@ -2811,7 +2820,8 @@
         lines.push(['Payment', formatDateShort(p.date), p.referenceNo || p.refNo || '', p.notes || p.description || '', p.method || p.paymentMethod || '', amt].map(esc).join(','));
       });
 
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob([lines.join('')],
+       { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -2928,6 +2938,10 @@
         currentPassword: document.getElementById('secCurrPass').value,
         newPassword: document.getElementById('secNewPass').value
       });
+      if (res && res.status === 'ok') {
+        document.getElementById('secCurrPass').value = '';
+        document.getElementById('secNewPass').value = '';
+      }
       showToast(res.message || 'Password updated');
     }
 
@@ -2943,7 +2957,7 @@
       window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
     }
 
-   // Helper: Strict Monday-to-Sunday window for the current week (no prior week records)
+    // Helper: Strict Monday-to-Sunday window for the current week (no prior week records)
     function getCurrentMondayToSundayWindow() {
       const today = new Date();
       const localDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
