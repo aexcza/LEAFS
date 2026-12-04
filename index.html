@@ -2816,6 +2816,30 @@
     }
 
     const customCommentaryByProject = {};
+    const commentarySnapshotByKey = {};
+
+    function getCommentaryKey(proj, metrics) {
+      const pid = proj ? String(proj.id || proj.projectCode) : 'default';
+      const period = metrics ? `${metrics.periodLabel}|${metrics.isFiltered ? '1' : '0'}` : 'all|0';
+      return `${pid}::${period}`;
+    }
+
+    function getMetricsSignature(metrics) {
+      if (!metrics) return '';
+      return [
+        metrics.budget,
+        metrics.cumExpenses,
+        metrics.cumClientPaid,
+        metrics.cumCashPosition,
+        metrics.budgetRemaining,
+        metrics.uncollected,
+        metrics.periodExpenses,
+        metrics.periodClientPaid,
+        metrics.periodCashFlow,
+        metrics.expenseRows.length,
+        metrics.paymentRows.length
+      ].join('|');
+    }
 
     function toLocalYMDFromDate(dt) {
       if (!(dt instanceof Date) || isNaN(dt.getTime())) return '';
@@ -2963,18 +2987,22 @@
 
     function handleCommentaryInput() {
       const proj = getActiveProject();
-      const key = proj ? String(proj.id || proj.projectCode) : 'default';
+      const m = getProjectFinancialMetrics(proj);
+      const key = getCommentaryKey(proj, m);
       const val = document.getElementById('repCommentaryInput').value;
       customCommentaryByProject[key] = val;
+      commentarySnapshotByKey[key] = getMetricsSignature(m);
       document.getElementById('repCommentaryPrintView').textContent = val;
     }
 
     function resetCommentaryToDefault() {
       const proj = getActiveProject();
-      const key = proj ? String(proj.id || proj.projectCode) : 'default';
+      const m = getProjectFinancialMetrics(proj);
+      const key = getCommentaryKey(proj, m);
       delete customCommentaryByProject[key];
+      delete commentarySnapshotByKey[key];
       renderReports();
-      showToast('Commentary reset to auto-generated summary');
+      showToast('Commentary updated from latest numbers');
     }
 
     function printFinancialReport() {
@@ -3068,10 +3096,20 @@
       document.getElementById('repKpiPayments').textContent = php(m.cumClientPaid);
       document.getElementById('repKpiExpenses').textContent = php(m.cumExpenses);
 
-      const key = proj ? String(proj.id || proj.projectCode) : 'default';
+      const key = getCommentaryKey(proj, m);
+      const sig = getMetricsSignature(m);
+      const autoCommentary = buildDefaultCommentary(proj, m, generatedDateStr);
+
+      // If the underlying financial numbers or filter changed since the user last edited,
+      // refresh automatically from the new numbers; if the numbers haven't changed, keep manual edits.
+      if (customCommentaryByProject[key] !== undefined && commentarySnapshotByKey[key] !== sig) {
+        delete customCommentaryByProject[key];
+      }
+
       const commentaryText = customCommentaryByProject[key] !== undefined
         ? customCommentaryByProject[key]
-        : buildDefaultCommentary(proj, m, generatedDateStr);
+        : autoCommentary;
+      commentarySnapshotByKey[key] = sig;
 
       const ta = document.getElementById('repCommentaryInput');
       if (ta && document.activeElement !== ta) {
