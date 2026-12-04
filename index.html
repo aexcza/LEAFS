@@ -2955,9 +2955,15 @@
       const cumBudgetUsedPct = budget > 0 ? Math.min(100, (cumExpenses / budget) * 100) : 0;
       const cumCollectionPct = budget > 0 ? Math.min(100, (cumClientPaid / budget) * 100) : 0;
 
-      // Period-filtered rows & cash flow
-      const expenseRows = allExpenseRows.filter(t => withinRange(t.date));
-      const paymentRows = allPaymentRows.filter(p => withinRange(p.date));
+      // Period-filtered rows & cash flow (sorted earliest to present by date)
+      const sortAscByDate = (a, b) => {
+        const da = normalizeDateToYMD(a.date) || '';
+        const db = normalizeDateToYMD(b.date) || '';
+        if (da !== db) return da.localeCompare(db);
+        return String(a.id || '').localeCompare(String(b.id || ''));
+      };
+      const expenseRows = allExpenseRows.filter(t => withinRange(t.date)).sort(sortAscByDate);
+      const paymentRows = allPaymentRows.filter(p => withinRange(p.date)).sort(sortAscByDate);
 
       const periodExpenses = expenseRows.reduce((s, t) => s + Number(t.amount || 0), 0);
       const periodClientPaid = paymentRows.reduce((s, p) => {
